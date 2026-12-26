@@ -1,0 +1,5 @@
+// Prima la rete, così gli aggiornamenti arrivano subito; senza internet usa la copia salvata.
+const C='banco-prova-1',F=['./','index.html','banco.js','scene.js','attrezzi.js','carta.js','telefono.js','tessera.js','biglietti.js','guardaroba.js','lib/three.module.min.js','font/inter-tight-latin-600-normal.woff2','font/inter-tight-latin-800-normal.woff2','manifest.webmanifest','icona-192.png','icona-512.png'];
+addEventListener('install',(e)=>{e.waitUntil(caches.open(C).then((c)=>c.addAll(F)).then(()=>skipWaiting()))});
+addEventListener('activate',(e)=>{e.waitUntil(caches.keys().then((k)=>Promise.all(k.filter((x)=>x.startsWith('banco-prova-')&&x!==C).map((x)=>caches.delete(x)))).then(()=>clients.claim()))});
+addEventListener('fetch',(e)=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;e.respondWith(fetch(r).then((x)=>{if(x.ok){const y=x.clone();e.waitUntil(caches.open(C).then((c)=>c.put(r,y)))}return x}).catch(()=>caches.match(r,{ignoreSearch:true}).then((x)=>x||Response.error())))});
